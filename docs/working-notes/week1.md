@@ -62,7 +62,7 @@ and methodology locked in.
 - Thinking Machines human-AI interactivity grants — saved to
   `docs/future-reading.md`, not on critical path.
 
-## End-of-week reflection (fill in Sunday)
+## End-of-week reflection (to fill on Sunday)
 
 - What got done?
 - What did not get done and why?
