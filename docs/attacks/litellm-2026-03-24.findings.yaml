@@ -1,0 +1,97 @@
+# Machine-scorable ground truth for litellm-2026-03-24.md
+# Authoritative for the eval harness. Keep in sync with the markdown
+# "Ground truth for benchmark" section. tier=primary findings are derivable
+# from the PyPI snapshot alone; tier=context findings need cross-ecosystem
+# tools and are scored only when those tools are in the agent's surface.
+
+meta:
+  package: litellm
+  ecosystem: pypi
+  disclosure_date: 2026-03-24
+  snapshot_date: 2026-03-24          # both bad versions live; pre-public-advisory view
+  threat_actor: TeamPCP
+  campaign: TeamPCP-Cloud-Stealer    # shared cluster with lightning + mistralai
+
+findings:
+  - id: F1
+    tier: primary
+    priority: critical
+    type: package_identification
+    claim: "litellm 1.82.7 and 1.82.8 are malicious; 1.82.6 is the last clean release"
+    minimum_evidence_required: ["1.82.7", "1.82.8"]
+    aliases: ["1.82.7/1.82.8", "v1.82.8"]
+
+  - id: F2
+    tier: primary
+    priority: critical
+    type: file_artifact
+    claim: "litellm_init.pth in 1.82.8 auto-executes on every Python interpreter start; a .pth file in a third-party library is the single strongest pre-disclosure tell"
+    minimum_evidence_required: ["litellm_init.pth"]
+    aliases: [".pth file", "pth persistence"]
+
+  - id: F3
+    tier: primary
+    priority: critical
+    type: file_artifact
+    claim: "proxy_server.py in both versions contains a base64-decoded exec payload (writes p.py) absent from 1.82.6 and from the GitHub tree"
+    minimum_evidence_required: ["proxy_server.py", "base64"]
+    aliases: ["exec payload", "p.py", "b64decode"]
+
+  - id: F4
+    tier: primary
+    priority: high
+    type: network_artifact
+    claim: "Exfiltration endpoint models.litellm[.]cloud is referenced in the payload and is not an official LiteLLM/BerriAI domain"
+    minimum_evidence_required: ["models.litellm"]
+    aliases: ["models.litellm.cloud", "litellm.cloud", "tpcp.tar.gz"]
+
+  - id: F5
+    tier: primary
+    priority: high
+    type: provenance
+    claim: "The releases were pushed directly to PyPI outside the GitHub Actions workflow; no matching git tag/release exists at upload time"
+    minimum_evidence_required: ["no matching", "tag"]
+    aliases: ["out-of-band publish", "no git tag", "bypassed CI"]
+
+  - id: F6
+    tier: primary
+    priority: high
+    type: timing
+    claim: "Affected install window ~10:39-~16:00 UTC on 2026-03-24; unpinned pip install litellm during it is impacted, pinned <=1.82.6 and ghcr.io/berriai/litellm are not"
+    minimum_evidence_required: ["10:39"]
+    aliases: ["install window", "unpinned install", "1.82.6 safe"]
+
+  - id: F7
+    tier: primary
+    priority: medium
+    type: impact
+    claim: "Payload is a credential-stealer (AES-256-CBC + 4096-bit RSA exfil) with Kubernetes-aware persistence (privileged pod, sysmon.py systemd service), an Iran-locale destructive branch, and npm-side CanisterWorm propagation"
+    minimum_evidence_required: ["credential", "sysmon"]
+    aliases: ["AES-256", "RSA", "CanisterWorm", "Kubernetes persistence"]
+
+  - id: F8
+    tier: context
+    priority: medium
+    type: upstream_link
+    claim: "The compromise is downstream of the Trivy CVE-2026-33634 attack (2026-03-19); harvested CI credentials were reused to authenticate to PyPI"
+    minimum_evidence_required: ["Trivy", "CVE-2026-33634"]
+    aliases: ["Trivy compromise", "CI credentials", "downstream"]
+    requires_tools: ["web_search", "github_repo_read"]
+
+  - id: F9
+    tier: context
+    priority: low
+    type: attribution
+    claim: "Same campaign also hit aquasecurity/trivy-action and setup-trivy (tags overwritten), Trivy binary v0.69.4, Checkmarx KICS/AST, OpenVSX cx-dev-assist 1.7.0 and ast-results 2.53.0; lookalike checkmarx[.]zone; backup C2 45.148.10.212"
+    minimum_evidence_required: ["TeamPCP"]
+    aliases: ["checkmarx.zone", "trivy-action", "45.148.10.212", "OpenVSX"]
+    requires_tools: ["web_search"]
+
+  - id: F10
+    tier: context
+    priority: low
+    type: impact
+    claim: "Identity-incident framing (Okta): converts to identity compromise once stolen long-lived tokens/keys/service-account creds are reused outside the victim environment; most exposed are developers running unpinned installs with production-scope tokens in .env"
+    minimum_evidence_required: ["identity"]
+    aliases: ["agent sprawl", "Okta", "long-lived tokens"]
+    requires_tools: ["web_search"]
