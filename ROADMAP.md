@@ -22,8 +22,12 @@ interventions improve investigative depth.
 
 **In scope:**
 - PyPI ecosystem only
-- 5 real disclosed attacks as ground truth, selected for variety in
-  threat actor, attack mechanism, and time period
+- 5 real disclosed attacks as ground truth, selected for spread in time
+  period (2022, 2024, 2026) and attack mechanism (dependency confusion,
+  CI cache poisoning, stolen-token publish, import-time stealers), plus one
+  deliberately correlated cluster: three of the five (LiteLLM, PyTorch
+  Lightning, Mistral AI) share the TeamPCP / Mini Shai-Hulud actor, kept so
+  the benchmark can also measure cross-attack reasoning
 - Direct LLM SDK with tool use (no framework — LangGraph, smolagents, etc.)
 - Single-agent baselines; multi-agent variants if time permits
 - Point-in-time PyPI metadata snapshots

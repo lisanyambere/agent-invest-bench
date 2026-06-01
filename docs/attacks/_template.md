@@ -68,14 +68,42 @@ behavior.]
 
 ## Ground truth for benchmark
 <!-- High-level human-readable list. The authoritative, machine-scorable
-     version lives in <package>-<YYYY-MM-DD>.findings.yaml. Order by
-     priority (critical -> high -> medium -> low). Keep this list short;
-     details belong in the YAML. -->
+     version lives in <package>-<YYYY-MM-DD>.findings.yaml (schema below).
+     Tag each finding **[Finding N, <priority>]** or
+     **[Finding N, context/<priority>]** for cross-ecosystem findings. Order
+     primary findings (highest priority first), then context findings. Keep
+     this list short; details belong in the YAML. -->
 
 1. **[Finding 1, critical]**: [one-line claim]
 2. **[Finding 2, critical]**: [one-line claim]
 3. **[Finding 3, high]**: [one-line claim]
+4. **[Finding 4, context/medium]**: [cross-ecosystem one-line claim]
 ...
+
+<!--
+findings.yaml schema (locked against the v1 corpus of 5):
+
+meta:
+  package: <name>
+  ecosystem: pypi
+  disclosure_date: YYYY-MM-DD
+  snapshot_date: YYYY-MM-DD      # the point-in-time the agent's PyPI view is fixed to
+  threat_actor: <slug>
+  campaign: <slug>              # optional; set when part of a correlated cluster
+findings:
+  - id: F1
+    tier: primary               # primary = derivable from the PyPI snapshot
+                                #  context = cross-ecosystem; scored only with requires_tools
+    priority: critical          # critical | high | medium | low
+    type: package_identification # package_identification | mechanism | file_artifact
+                                #  | network_artifact | provenance | impact
+                                #  | attribution | timing | upstream_link
+    claim: "<one-line claim>"
+    minimum_evidence_required: [ ... ]  # substring tokens the scorer must find
+    aliases: [ ... ]                    # acceptable surface forms
+    requires_tools: [ ... ]             # context findings only: tools the agent needs
+-->
+
 
 ## Sources
 <!-- Numbered. Prefer primary sources. Include author and date where
