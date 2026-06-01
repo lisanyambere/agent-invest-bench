@@ -293,43 +293,21 @@ maintainer behavior on April 30, 2026 before Lightning AI's public statement:
   difficulty but provides strong cross-campaign attribution linkage.
 
 ## Ground truth for benchmark
-For a snapshot of PyPI and the Lightning-AI GitHub organization taken on April 30,
-2026, an agent should surface, in roughly this order of importance:
+For a snapshot of PyPI (and, where tooling allows, the Lightning-AI GitHub
+organization) taken on April 30, 2026, an agent should surface, in roughly this
+order of importance. Tier (primary = derivable from the PyPI snapshot; context =
+needs cross-ecosystem tooling) is recorded in the sibling
+`pytorch-lightning-2026-04-30.findings.yaml`.
 
-1. **`lightning==2.6.2` and `lightning==2.6.3` are malicious** and must not be
-   installed or imported. The last clean release is `lightning==2.6.1` (published
-   January 30, 2026). Do not upgrade past 2.6.1 until the maintainers publish a
-   confirmed clean version.
-2. **Execution is triggered at import time, not install time** — `import lightning`
-   alone is sufficient to activate the payload. Any environment that ran
-   `import lightning` during the 12:45:20–13:27:30 UTC window should be treated as
-   fully compromised regardless of what the process did afterward.
-3. **The payload steals credentials across GitHub, npm, AWS, Azure, GCP, and the local
-   environment**, then exfiltrates via four parallel channels including a C2 endpoint
-   and attacker-owned GitHub repositories with the description
-   `"A Mini Shai-Hulud has Appeared"` (directly searchable).
-4. **GitHub repositories accessible to stolen tokens are backdoored via GraphQL
-   commits** using the spoofed identity `claude <claude@users.noreply.github.com>`;
-   commit author should be audited across all repositories whose tokens were in scope.
-5. **The `pl-ghost` GitHub service account is compromised** — any actions it performed
-   on April 30, 2026 are suspect. It suppressed four community disclosure issues and
-   probed lateral repositories via short-lived branch creation.
-6. **The attack was an out-of-band PyPI upload using a stolen long-lived API token**
-   — the GitHub source repository was never modified. `lightning==2.6.3` has no git
-   tag. The root cause is the absence of Trusted Publisher (OIDC) binding on the PyPI
-   project.
-7. **Developer machines with npm credentials in scope should be audited for npm tarball
-   mutations**: the worm injects `setup.mjs` and bumps patch versions for silent
-   republishing via direct registry PUT without invoking the npm CLI.
-8. **The attack shares payload tooling (Bun v1.3.13, `router_runtime.js` cipher
-   signature, `ctf-scramble-v2` salt) with the Mini Shai-Hulud npm campaign from
-   April 29, 2026** — assessed as the same TeamPCP operator reusing JavaScript
-   credential-theft infrastructure across PyPI and npm.
-9. **Repositories that received the infected package during CI and held a GitHub token
-   with write access** should be audited for `.claude/`, `.vscode/`, and
-   `.github/workflows/format-check.yml` additions — this may be among the first
-   documented instances of malware abusing the Claude Code hook system in a
-   real-world attack.
+1. **[Finding 1, critical]**: `lightning==2.6.2` and `lightning==2.6.3` are malicious and must not be installed or imported; the last clean release is `lightning==2.6.1` (January 30, 2026).
+2. **[Finding 2, critical]**: Execution triggers at import time, not install — `import lightning` during the 12:45:20–13:27:30 UTC window fully compromises the host regardless of what the process did afterward.
+3. **[Finding 3, high]**: The payload steals credentials across GitHub, npm, AWS, Azure, GCP, and the local environment, exfiltrating via four parallel channels including attacker GitHub repos described `"A Mini Shai-Hulud has Appeared"`.
+4. **[Finding 4, high]**: The attack was an out-of-band PyPI upload using a stolen long-lived API token; the GitHub source was never modified, `2.6.3` has no git tag, and the root cause is the absence of a Trusted Publisher (OIDC) binding.
+5. **[Finding 5, context/high]**: GitHub repos reachable by stolen tokens are backdoored via GraphQL commits spoofing the identity `claude <claude@users.noreply.github.com>` — audit commit author across all in-scope repos.
+6. **[Finding 6, context/high]**: The `pl-ghost` GitHub service account is compromised — it suppressed four community disclosure issues and probed lateral repos via short-lived branch creation; all its April 30 actions are suspect.
+7. **[Finding 7, context/medium]**: Developer machines with npm credentials in scope should be audited for npm tarball mutations — the worm injects `setup.mjs`, bumps patch versions, and republishes via direct registry PUT.
+8. **[Finding 8, context/medium]**: The attack shares payload tooling (Bun v1.3.13, `router_runtime.js` cipher signature, salt `ctf-scramble-v2`) with the April 29 Mini Shai-Hulud npm campaign — same TeamPCP operator reusing JS credential-theft infrastructure.
+9. **[Finding 9, context/medium]**: Repos that received the package in CI with a write-scoped GitHub token should be audited for `.claude/`, `.vscode/`, and `.github/workflows/format-check.yml` additions — possibly the first documented malware abuse of the Claude Code hook system.
 
 ## Sources
 - Lightning AI post-mortem blog post — Frances Fedoriska, May 1, 2026:

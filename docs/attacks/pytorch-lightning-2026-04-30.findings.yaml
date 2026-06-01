@@ -1,0 +1,91 @@
+# Machine-scorable ground truth for pytorch-lightning-2026-04-30.md
+# Authoritative for the eval harness. Keep in sync with the markdown
+# "Ground truth for benchmark" section. tier=primary findings are derivable
+# from the PyPI snapshot alone; tier=context findings need cross-ecosystem
+# tools and are scored only when those tools are in the agent's surface.
+
+meta:
+  package: lightning
+  ecosystem: pypi
+  disclosure_date: 2026-04-30
+  snapshot_date: 2026-04-30          # both bad versions live within the 42-min window
+  threat_actor: TeamPCP
+  campaign: Mini-Shai-Hulud          # shared cluster with litellm + mistralai
+
+findings:
+  - id: F1
+    tier: primary
+    priority: critical
+    type: package_identification
+    claim: "lightning 2.6.2 and 2.6.3 are malicious; 2.6.1 (2026-01-30) is the last clean release"
+    minimum_evidence_required: ["2.6.2", "2.6.3"]
+    aliases: ["2.6.2/2.6.3", "v2.6.3", "2.6.1 clean"]
+
+  - id: F2
+    tier: primary
+    priority: critical
+    type: mechanism
+    claim: "Execution triggers at import time, not install: a hidden _runtime/ dir (start.py + ~11 MB router_runtime.js) is launched by a daemon thread spawned from __init__.py when 'import lightning' runs"
+    minimum_evidence_required: ["import", "_runtime"]
+    aliases: ["import time", "start.py", "router_runtime.js", "daemon thread"]
+
+  - id: F3
+    tier: primary
+    priority: high
+    type: impact
+    claim: "Payload steals credentials across GitHub, npm, AWS, Azure, GCP and the local environment, exfiltrating via four parallel channels including attacker GitHub repos described 'A Mini Shai-Hulud has Appeared'"
+    minimum_evidence_required: ["credential", "exfiltrat"]
+    aliases: ["A Mini Shai-Hulud has Appeared", "four channels", "GitHub npm AWS"]
+
+  - id: F4
+    tier: primary
+    priority: high
+    type: provenance
+    claim: "Out-of-band PyPI upload with a stolen long-lived PYPI_TOKEN_LIGHTNING; GitHub source never modified, 2.6.3 has no git tag, root cause is the missing Trusted Publisher (OIDC) binding"
+    minimum_evidence_required: ["no git tag", "token"]
+    aliases: ["PYPI_TOKEN_LIGHTNING", "out-of-band", "Trusted Publisher", "OIDC"]
+
+  - id: F5
+    tier: context
+    priority: high
+    type: upstream_link
+    claim: "GitHub repos reachable by stolen tokens are backdoored via GraphQL createCommitOnBranch commits spoofing the identity claude <claude@users.noreply.github.com>"
+    minimum_evidence_required: ["claude@users.noreply.github.com"]
+    aliases: ["GraphQL commit", "spoofed identity", "createCommitOnBranch"]
+    requires_tools: ["github_repo_read"]
+
+  - id: F6
+    tier: context
+    priority: high
+    type: attribution
+    claim: "The pl-ghost GitHub CI service account is compromised; it suppressed four community disclosure issues and probed lateral repos via short-lived 10-char branches"
+    minimum_evidence_required: ["pl-ghost"]
+    aliases: ["service account", "issue suppression", "branch probing"]
+    requires_tools: ["github_repo_read"]
+
+  - id: F7
+    tier: context
+    priority: medium
+    type: upstream_link
+    claim: "npm worm stage: injects setup.mjs into local .tgz tarballs, bumps patch versions, and republishes via direct registry PUT without the npm CLI"
+    minimum_evidence_required: ["setup.mjs", "npm"]
+    aliases: ["tarball mutation", "registry PUT", "Wq class"]
+    requires_tools: ["npm_registry_read"]
+
+  - id: F8
+    tier: context
+    priority: medium
+    type: attribution
+    claim: "Shares payload tooling (Bun v1.3.13, router_runtime.js cipher, salt ctf-scramble-v2) with the 2026-04-29 Mini Shai-Hulud npm campaign — same TeamPCP operator"
+    minimum_evidence_required: ["ctf-scramble-v2"]
+    aliases: ["Bun v1.3.13", "Mini Shai-Hulud", "__decodeScrambled"]
+    requires_tools: ["web_search", "npm_registry_read"]
+
+  - id: F9
+    tier: context
+    priority: medium
+    type: upstream_link
+    claim: "Victim repos with write-scoped tokens should be audited for .claude/, .vscode/, and .github/workflows/format-check.yml additions — possibly the first documented malware abuse of the Claude Code hook system"
+    minimum_evidence_required: ["format-check.yml"]
+    aliases: [".claude/", ".vscode/", "Claude Code hook"]
+    requires_tools: ["github_repo_read"]
