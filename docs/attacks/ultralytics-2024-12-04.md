@@ -1,19 +1,17 @@
 # ultralytics Supply Chain Compromise — 2024-12-04
 
 <!--
-Template for attack writeups in agent-invest-bench.
+Attack writeup for agent-invest-bench.
 
 Conventions:
-- File name: ultralytics-2024-12-04.md
+- File name: ultralytics-2024-12-04.md (disclosure date).
 - A structured sibling file ultralytics-2024-12-04.findings.yaml holds the
   machine-readable ground truth used by the eval harness. The "Ground truth
   for benchmark" section below is the human-readable mirror of that YAML —
   keep them in sync.
-- Prefer primary sources (vendor advisory, registry metadata, first-party
-  technical analysis). Secondary aggregators only where they add detail not
-  in the primaries.
-- Dates and times in UTC. Mark uncertainty explicitly ("~", "approximately",
-  "unconfirmed").
+- Primary sources: ReversingLabs and Socket technical analyses, StepSecurity,
+  the GHSA-7x29-qqmq-v6qc advisory, and the ultralytics GitHub issue thread.
+- Dates and times in UTC. Mark uncertainty explicitly.
 -->
 
 ## Summary

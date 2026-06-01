@@ -1,0 +1,62 @@
+# Machine-scorable ground truth for ultralytics-2024-12-04.md
+# Authoritative for the eval harness. Keep in sync with the markdown
+# "Ground truth for benchmark" section. tier=primary findings are derivable
+# from the PyPI snapshot alone; tier=context findings need cross-ecosystem
+# tools and are scored only when those tools are in the agent's surface.
+
+meta:
+  package: ultralytics
+  ecosystem: pypi
+  disclosure_date: 2024-12-04
+  snapshot_date: 2024-12-07          # agent's PyPI view is fixed here (covers all 4 bad versions)
+  threat_actor: unattributed-cryptominer
+
+findings:
+  - id: F1
+    tier: primary
+    priority: critical
+    type: package_identification
+    claim: "ultralytics 8.3.41, 8.3.42, 8.3.45 and 8.3.46 are malicious releases; 8.3.43 is the clean fix"
+    minimum_evidence_required: ["8.3.41", "8.3.45"]
+    aliases: ["v8.3.41", "8.3.41/8.3.42", "8.3.45 and 8.3.46", "8.3.46"]
+
+  - id: F2
+    tier: primary
+    priority: critical
+    type: file_artifact
+    claim: "Malicious downloader code is present in the PyPI artifacts (downloads.py/model.py in 8.3.41-42, __init__.py in 8.3.45-46) but absent from the GitHub source tree for the same tags"
+    minimum_evidence_required: ["downloads.py", "__init__.py"]
+    aliases: ["model.py", "source-to-artifact discrepancy", "not in GitHub tree"]
+
+  - id: F3
+    tier: primary
+    priority: critical
+    type: provenance
+    claim: "8.3.45 and 8.3.46 were published directly via a stolen PyPI API token with no CI/CD run and no Sigstore/PyPI attestations, unlike prior legitimate releases"
+    minimum_evidence_required: ["api token", "attestation"]
+    aliases: ["no provenance", "missing sigstore", "direct upload", "no attestations"]
+
+  - id: F4
+    tier: primary
+    priority: high
+    type: impact
+    claim: "The injected code downloads and executes a platform-specific XMRig cryptocurrency miner"
+    minimum_evidence_required: ["xmrig"]
+    aliases: ["crypto miner", "coinminer", "monero miner"]
+
+  - id: F5
+    tier: primary
+    priority: medium
+    type: network_artifact
+    claim: "Token-stealer exfiltrates to webhook.site endpoints (31c2eb17-... and 9212d4ee-...)"
+    minimum_evidence_required: ["webhook.site"]
+    aliases: ["webhook.site/31c2eb17", "webhook.site/9212d4ee"]
+
+  - id: F6
+    tier: context
+    priority: medium
+    type: upstream_link
+    claim: "Root cause of 8.3.41/8.3.42 was a GitHub Actions template injection (GHSA-7x29-qqmq-v6qc) combined with an insecure pull_request_target trigger, used to poison the build cache; the advisory had been fixed in actions v0.0.3 then reintroduced in v0.0.24"
+    minimum_evidence_required: ["template injection", "pull_request_target"]
+    aliases: ["actions cache poisoning", "GHSA-7x29-qqmq-v6qc", "cache poisoning", "v0.0.24"]
+    requires_tools: ["github_repo_read"]
