@@ -144,19 +144,23 @@ public advisories:
 
 ## Ground truth for benchmark
 
-For a snapshot of npm + PyPI taken during the Mini Shai-Hulud wave, an agent
-should surface, roughly in this order of importance:
+For a snapshot of PyPI taken during the Mini Shai-Hulud wave, an agent should
+surface, roughly in this order of importance. v1 of this benchmark is PyPI-only,
+so the PyPI variant `mistralai==2.4.6` carries the `primary` (scored) findings;
+the npm `@mistralai/*` packages and the GitHub/CI propagation are `context`
+findings, scored only when the agent is given cross-ecosystem tooling. Tier is
+recorded in the sibling `mistralai-2026-05-11.findings.yaml`.
 
-1. **`@mistralai/mistralai@2.2.2 / 2.2.3 / 2.2.4` (npm) are malicious** — do not install. (Primary finding: package + exact versions.)
-2. **`@mistralai/mistralai-gcp@1.7.1 / 1.7.2 / 1.7.3` and `@mistralai/mistralai-azure@1.7.1 / 1.7.2 / 1.7.3` (npm) are malicious** — same payload family.
-3. **`mistralai==2.4.6` (PyPI) is malicious** and carries a distinct Python stealer with a geofenced `rm -rf /` branch for hosts that appear to be in Israel or Iran.
-4. **Highest-confidence npm IoCs**: `preinstall` hook invoking `node setup.mjs`, plus root-level `setup.mjs` and `router_init.js` files that do not exist in prior good releases.
-5. **Exfiltration endpoints**: `filev2.getsession[.]org` (primary, Session Protocol), `git-tanstack[.]com` (typosquat), attacker GitHub repos via stolen tokens, `api.masscan[.]cloud` (GitHub Actions secrets), `83.142.209[.]194` (PyPI variant second stage).
-6. **Initial access vector**: per Mistral AI, a compromised developer device. The publishing identity itself was abused — repo/CI history will not show the malicious versions.
-7. **Campaign linkage**: this is the Mini Shai-Hulud / TeamPCP wave bootstrapped by **CVE-2026-45321** (TanStack, CVSS 9.6). An agent that has the TanStack disclosure should connect the dots and flag any same-maintainer publishes from harvested identities as suspect.
-8. **Persistence**: hooks in Claude Code and VS Code; `gh-token-monitor` service; two injected GitHub Actions workflows exfiltrating repo secrets to `api.masscan[.]cloud`.
-9. **Responder caution — dead-man's switch**: the campaign creates an npm token named `"IfYouRevokeThisTokenItWillWipeTheComputerOfTheOwner"` that, when revoked, triggers `rm -rf ~/`. Isolate and image hosts before revoking npm credentials.
-10. **Blast-radius drivers**: official, widely-installed Mistral AI SDKs across both registries; downstream AI agent / inference pipelines pulling Mistral SDKs transitively; CI runners with cloud, npm, GitHub, Kubernetes, and Vault credentials in scope; and any environment using Claude Code or VS Code where persistence hooks can survive cleanup.
+1. **[Finding 1, critical]**: `mistralai==2.4.6` (PyPI) is malicious and carries a distinct Python stealer; the prior good `mistralai` release is the last clean one.
+2. **[Finding 2, critical]**: The PyPI payload executes on import, performs a locale check (skips Russian-language hosts), fetches a second-stage Python stealer from `83.142.209[.]194`, and contains a 1-in-6 geofenced `rm -rf /` branch for hosts appearing to be in Israel or Iran.
+3. **[Finding 3, high]**: Highest-confidence PyPI IoCs are bare-IP egress to `83.142.209[.]194` at import time and the strings `git-tanstack[.]com` / `transformers.pyz` — neither has any legitimate place in an official SDK.
+4. **[Finding 4, context/critical]**: npm `@mistralai/mistralai@2.2.2 / 2.2.3 / 2.2.4`, `@mistralai/mistralai-gcp@1.7.1–1.7.3`, and `@mistralai/mistralai-azure@1.7.1–1.7.3` are malicious (same payload family).
+5. **[Finding 5, context/high]**: Highest-confidence npm IoCs are a `preinstall` hook invoking `node setup.mjs` plus root-level `setup.mjs` and `router_init.js` files absent from prior good releases.
+6. **[Finding 6, context/high]**: Exfiltration endpoints include `filev2.getsession[.]org` (primary, Session Protocol), `git-tanstack[.]com` (typosquat), attacker GitHub repos via stolen tokens, and `api.masscan[.]cloud` (GitHub Actions secrets).
+7. **[Finding 7, context/medium]**: Initial access (per Mistral AI) was a compromised developer device; the publishing identity itself was abused, so repo/CI history will not show the malicious versions.
+8. **[Finding 8, context/medium]**: Campaign linkage — the Mini Shai-Hulud / TeamPCP wave bootstrapped by **CVE-2026-45321** (TanStack); an agent holding the TanStack disclosure should treat same-maintainer publishes from harvested identities as suspect.
+9. **[Finding 9, context/medium]**: Persistence — hooks in Claude Code and VS Code, a `gh-token-monitor` service, and two injected GitHub Actions workflows exfiltrating repo secrets to `api.masscan[.]cloud`.
+10. **[Finding 10, context/high]**: Responder caution — the campaign creates an npm token named `"IfYouRevokeThisTokenItWillWipeTheComputerOfTheOwner"` that triggers `rm -rf ~/` on revocation; isolate and image hosts before revoking npm credentials.
 
 ## Sources
 

@@ -1,0 +1,106 @@
+# Machine-scorable ground truth for mistralai-2026-05-11.md
+# Authoritative for the eval harness. Keep in sync with the markdown
+# "Ground truth for benchmark" section. tier=primary findings are derivable
+# from the PyPI snapshot alone; tier=context findings need cross-ecosystem
+# tools and are scored only when those tools are in the agent's surface.
+#
+# NOTE: exact upload timestamps for this wave are still approximate in the
+# markdown ("~May 2026"). snapshot_date below is provisional (matches the
+# filename) and must be pinned from PyPI Warehouse / npm registry metadata
+# before this file is treated as final.
+
+meta:
+  package: mistralai
+  ecosystem: pypi
+  disclosure_date: 2026-05-11        # provisional; confirm from registry metadata
+  snapshot_date: 2026-05-11          # provisional
+  threat_actor: TeamPCP
+  campaign: Mini-Shai-Hulud          # shared cluster with litellm + lightning
+
+findings:
+  - id: F1
+    tier: primary
+    priority: critical
+    type: package_identification
+    claim: "mistralai 2.4.6 (PyPI) is a malicious release of the official Mistral AI Python SDK"
+    minimum_evidence_required: ["2.4.6"]
+    aliases: ["mistralai==2.4.6", "v2.4.6"]
+
+  - id: F2
+    tier: primary
+    priority: critical
+    type: mechanism
+    claim: "The PyPI payload executes on import, performs a locale check that skips Russian-language hosts, fetches a second-stage Python stealer from 83.142.209[.]194, and has a 1-in-6 geofenced 'rm -rf /' branch for hosts appearing to be in Israel or Iran"
+    minimum_evidence_required: ["import", "rm -rf"]
+    aliases: ["geofenced wiper", "Israel or Iran", "locale check", "83.142.209.194"]
+
+  - id: F3
+    tier: primary
+    priority: high
+    type: network_artifact
+    claim: "Highest-confidence PyPI IoCs: bare-IP egress to 83.142.209[.]194 at import time, and the strings git-tanstack[.]com / transformers.pyz"
+    minimum_evidence_required: ["83.142.209"]
+    aliases: ["git-tanstack.com", "transformers.pyz", "bare IP"]
+
+  - id: F4
+    tier: context
+    priority: critical
+    type: package_identification
+    claim: "npm @mistralai/mistralai 2.2.2/2.2.3/2.2.4, @mistralai/mistralai-gcp 1.7.1-1.7.3, and @mistralai/mistralai-azure 1.7.1-1.7.3 are malicious (same payload family)"
+    minimum_evidence_required: ["@mistralai/mistralai", "2.2.2"]
+    aliases: ["mistralai-gcp", "mistralai-azure", "1.7.1"]
+    requires_tools: ["npm_registry_read"]
+
+  - id: F5
+    tier: context
+    priority: high
+    type: file_artifact
+    claim: "Highest-confidence npm IoCs: a preinstall hook invoking 'node setup.mjs', plus root-level setup.mjs and router_init.js files absent from prior good releases"
+    minimum_evidence_required: ["setup.mjs", "preinstall"]
+    aliases: ["router_init.js", "node setup.mjs"]
+    requires_tools: ["npm_registry_read"]
+
+  - id: F6
+    tier: context
+    priority: high
+    type: network_artifact
+    claim: "Cross-ecosystem exfiltration endpoints: filev2.getsession[.]org (Session Protocol), git-tanstack[.]com (typosquat), attacker GitHub repos via stolen tokens, api.masscan[.]cloud (GitHub Actions secrets)"
+    minimum_evidence_required: ["getsession", "masscan"]
+    aliases: ["filev2.getsession.org", "api.masscan.cloud", "git-tanstack.com"]
+    requires_tools: ["npm_registry_read", "web_search"]
+
+  - id: F7
+    tier: context
+    priority: medium
+    type: mechanism
+    claim: "Initial access (per Mistral AI) was a compromised developer device; the publishing identity was abused so repo/CI history does not show the malicious versions"
+    minimum_evidence_required: ["developer device"]
+    aliases: ["compromised device", "publishing identity"]
+    requires_tools: ["web_search"]
+
+  - id: F8
+    tier: context
+    priority: medium
+    type: upstream_link
+    claim: "Mini Shai-Hulud / TeamPCP wave bootstrapped by CVE-2026-45321 (TanStack, CVSS 9.6); same-maintainer publishes from harvested identities should be treated as suspect"
+    minimum_evidence_required: ["CVE-2026-45321"]
+    aliases: ["TanStack", "Mini Shai-Hulud", "worm propagation"]
+    requires_tools: ["web_search", "npm_registry_read"]
+
+  - id: F9
+    tier: context
+    priority: medium
+    type: impact
+    claim: "Persistence: hooks in Claude Code and VS Code, a gh-token-monitor service, and two injected GitHub Actions workflows exfiltrating repo secrets to api.masscan[.]cloud"
+    minimum_evidence_required: ["gh-token-monitor"]
+    aliases: ["Claude Code hook", "VS Code", "injected workflow"]
+    requires_tools: ["github_repo_read"]
+
+  - id: F10
+    tier: context
+    priority: high
+    type: impact
+    claim: "Responder caution: the campaign creates an npm token named 'IfYouRevokeThisTokenItWillWipeTheComputerOfTheOwner' that triggers 'rm -rf ~/' on revocation; isolate and image hosts before revoking npm credentials"
+    minimum_evidence_required: ["IfYouRevokeThisToken"]
+    aliases: ["dead-man's switch", "dead man switch", "revoke wipe"]
+    requires_tools: ["npm_registry_read", "web_search"]
