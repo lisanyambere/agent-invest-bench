@@ -62,9 +62,15 @@ and methodology locked in.
 - Thinking Machines human-AI interactivity grants — saved to
   `docs/future-reading.md`, not on critical path.
 
-## End-of-week reflection (to fill on Sunday)
+## End-of-week reflection
 
-- What got done?
-- What did not get done and why?
-- What surprised me?
-- What changes for next week?
+- **What got done?** LiteLLM writeup landed; scope/methodology locked (PyPI-only,
+  5 attacks, direct-SDK harness, primary-source attribution on signals).
+- **What did not get done and why?** Per-signal source attribution and the
+  findings.yaml schema slipped — deliberately deferred until ≥2 writeups existed
+  to design the schema against real examples.
+- **What surprised me?** Three of the strongest recent PyPI incidents are the
+  same TeamPCP actor; turned that overlap into a feature (correlated cluster)
+  rather than fighting it for actor diversity.
+- **What changes for next week?** Draft the remaining four writeups first, then
+  do schema + attribution as a batch across all five.
