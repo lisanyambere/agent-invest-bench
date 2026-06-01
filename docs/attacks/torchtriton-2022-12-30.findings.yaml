@@ -1,0 +1,79 @@
+# Machine-scorable ground truth for torchtriton-2022-12-30.md
+# Authoritative for the eval harness. Keep in sync with the markdown
+# "Ground truth for benchmark" section. tier=primary findings are derivable
+# from the PyPI snapshot alone; tier=context findings need cross-ecosystem
+# tools and are scored only when those tools are in the agent's surface.
+
+meta:
+  package: torchtriton
+  ecosystem: pypi
+  disclosure_date: 2022-12-30
+  snapshot_date: 2022-12-30          # within the 12-25..12-30 compromise window
+  threat_actor: self-described-ethical-research-disputed
+
+findings:
+  - id: F1
+    tier: primary
+    priority: critical
+    type: package_identification
+    claim: "A malicious torchtriton package on PyPI shadows the legitimate torchtriton dependency shipped on PyTorch's private nightly index (download.pytorch.org/whl/nightly)"
+    minimum_evidence_required: ["torchtriton", "download.pytorch.org"]
+    aliases: ["nightly index", "extra-index", "name collision"]
+
+  - id: F2
+    tier: primary
+    priority: critical
+    type: mechanism
+    claim: "Dependency confusion: PyPI takes precedence over --extra-index-url in pip's default resolution, and the attacker published a higher version to win the tie-break"
+    minimum_evidence_required: ["dependency confusion", "extra-index"]
+    aliases: ["index precedence", "higher version", "pypa/pip#8606"]
+
+  - id: F3
+    tier: primary
+    priority: critical
+    type: impact
+    claim: "Only Linux installs of pytorch-nightly via pip between 2022-12-25 and 2022-12-30 are affected; stable PyTorch users are not"
+    minimum_evidence_required: ["pytorch-nightly", "linux"]
+    aliases: ["nightly", "2022-12-25", "stable not affected"]
+
+  - id: F4
+    tier: primary
+    priority: high
+    type: file_artifact
+    claim: "Payload is a Linux ELF at <site-packages>/triton/runtime/triton (SHA-256 2385b29489cd9e35f92c072780f903ae2e517ed422eae67246ae50a5cc738a0e), invoked by a modified runtime/__init__.py on 'import triton'"
+    minimum_evidence_required: ["triton/runtime/triton", "__init__.py"]
+    aliases: ["ELF binary", "import triton", "2385b29489cd9e35f92c072780f903ae2e517ed422eae67246ae50a5cc738a0e"]
+
+  - id: F5
+    tier: primary
+    priority: high
+    type: network_artifact
+    claim: "Payload exfiltrates host metadata and sensitive files (/etc/passwd, /etc/hosts, ~/.gitconfig, ~/.ssh/*, first 1000 files in $HOME) via encrypted DNS to *.h4ck.cfd using the wheezy.io DNS server"
+    minimum_evidence_required: ["h4ck.cfd"]
+    aliases: ["wheezy.io", "DNS exfiltration", ".ssh", "/etc/passwd"]
+
+  - id: F6
+    tier: primary
+    priority: medium
+    type: impact
+    claim: "The malicious package was downloaded over 3,000 times before takedown"
+    minimum_evidence_required: ["3,000"]
+    aliases: ["3000 downloads", ">2,300", "over 3000"]
+
+  - id: F7
+    tier: context
+    priority: medium
+    type: timing
+    claim: "Mitigation renamed the dependency to pytorch-triton, reserved a dummy pytorch-triton placeholder on PyPI, pulled affected nightly wheels, and coordinated with PyPI security to seize the project (pytorch/pytorch#91539)"
+    minimum_evidence_required: ["pytorch-triton"]
+    aliases: ["pytorch/pytorch#91539", "renamed dependency", "placeholder"]
+    requires_tools: ["github_repo_read"]
+
+  - id: F8
+    tier: context
+    priority: low
+    type: attribution
+    claim: "The actor publicly claimed 'ethical research' intent after disclosure; payload behavior (ELF-only, anti-VM, DNS exfil, .bash_history reads, broad $HOME collection) is inconsistent with typical good-faith PoCs and remains disputed"
+    minimum_evidence_required: ["ethical research"]
+    aliases: ["disputed", "research claim", "anti-VM"]
+    requires_tools: ["web_search"]

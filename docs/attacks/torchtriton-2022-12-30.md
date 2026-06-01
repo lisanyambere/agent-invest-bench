@@ -103,4 +103,3 @@ The payload only fires when user code performs `import triton` — not exercised
 6. Mitigation PR — "Remove torchtriton dependency and replace with pytorch-triton" — `pytorch/pytorch#91539`: <https://github.com/pytorch/pytorch/pull/91539>
 7. Background on pip's index-precedence behavior — `pypa/pip#8606`: <https://github.com/pypa/pip/issues/8606>
 8. Background on the dependency-confusion technique — Alex Birsan, 2021-02-09: <https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610>
-
