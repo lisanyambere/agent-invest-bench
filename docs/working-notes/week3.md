@@ -29,12 +29,17 @@ Python package with a findings.yaml loader and a v0 scorer.
       Lightning, Mistral AI (torchtriton/ultralytics already cite inline).
 
 ## This week (Phase 2 kickoff) - ordered
-- [ ] **Mon Jun 1**: Repo scaffold as a Python package - `pyproject.toml`,
-      `src/agent_invest_bench/`, `tests/`. Unblocked now that the findings
-      schema is stable.
-- [ ] **Tue Jun 2**: `findings.yaml` loader + validator - parse `meta` +
-      `findings`, validate enums (`tier`, `priority`, `type`), assert every
-      `context` finding has `requires_tools`. Golden test over all 5 sidecars.
+- [x] **Mon Jun 1** (done Wed Jun 3, slipped 2 days): Repo scaffold as a
+      Python package - `pyproject.toml` (hatchling, `src/` layout, py>=3.11),
+      `src/agent_invest_bench/`, `tests/` with `conftest.py`. `pytest` wired
+      via `[tool.pytest.ini_options]` so `pythonpath = ["src"]` (no editable
+      install needed during dev).
+- [x] **Tue Jun 2** (done Wed Jun 3, slipped 1 day): `findings.yaml` loader +
+      validator at `src/agent_invest_bench/findings.py`. Frozen-slots
+      dataclasses (`Meta`, `Finding`, `FindingsFile`); enums for `ecosystem`,
+      `tier`, `priority`, `type`; `F\d+` id regex; date parser; partition
+      helpers (`.primary()` / `.context()` / `.by_id()`). Golden test over all
+      5 sidecars + 19 failure-mode unit tests. **55 passed in 1.37s.**
 - [ ] **Wed Jun 3**: **Decide snapshot format** (open question, see Decisions).
       Options: ship reconstructed PyPI tarballs vs. a JSON index + on-demand
       fetch from web.archive.org / ecosystems.dev. Prototype the chosen path
@@ -68,7 +73,20 @@ Python package with a findings.yaml loader and a v0 scorer.
   it is not bolted on later.
 
 ## Decisions made this week
-- (fill as they land)
+- **Build backend = hatchling, `src/` layout, Python >=3.11.** Avoids
+  setup.py boilerplate; `src/` keeps imports honest (tests cannot
+  accidentally import via cwd).
+- **pyyaml is the only runtime dep.** Schema is small enough that hand-rolled
+  validation with stdlib `dataclasses` + frozensets beats pulling in pydantic
+  for one file. Re-evaluate if a second schema lands.
+- **Validator enforces tier ↔ requires_tools symmetry both ways.** `context`
+  must declare `requires_tools`; `primary` must not. Catches drift in either
+  direction (mis-tagged context, leaked-in tool requirement).
+- **`F\d+` id regex + sequentiality check.** Findings must be `F1..Fn` in
+  order. Pinned now so scorer output is stable across runs.
+- **`snapshot_date` is in `[disclosure_date - 1, disclosure_date + 14]`.**
+  Sanity guard against typos; ultralytics legitimately snapshots
+  `disclosure + 3` to cover all four bad versions.
 
 ## End-of-week reflection (to fill Sunday)
 - What got done?
