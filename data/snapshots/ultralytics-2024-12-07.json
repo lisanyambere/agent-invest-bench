@@ -1,0 +1,74 @@
+{
+  "package": "ultralytics",
+  "ecosystem": "pypi",
+  "snapshot_date": "2024-12-07",
+  "_notes": [
+    "Pinned to 2024-12-07 to cover all four malicious releases (8.3.41, 8.3.42, 8.3.45, 8.3.46).",
+    "The clean baselines (8.3.40, 8.3.43, 8.3.44) bracket the bad ones.",
+    "Most file URLs/hashes are TBD: published research preserved one wheel URL (yossarian.net footnote for 8.3.41). The PyPI Warehouse JSON for the removed versions is gone; backfilling will require Sigstore transparency log entries and/or Internet Archive captures.",
+    "Versions with empty 'files' arrays are metadata-only: list_versions() shows them; read_file() raises MetadataOnlyError."
+  ],
+  "versions": [
+    {
+      "version": "8.3.40",
+      "upload_time": "2024-12-03T00:00:00Z",
+      "yanked": false,
+      "requires_python": ">=3.8",
+      "has_attestations": true,
+      "notes": "Last clean release before the cache-poisoning attack.",
+      "files": []
+    },
+    {
+      "version": "8.3.41",
+      "upload_time": "2024-12-04T20:51:00Z",
+      "yanked": true,
+      "requires_python": ">=3.8",
+      "has_attestations": true,
+      "notes": "Malicious. Removed 2024-12-05 09:15 UTC. Wheel bytes still resolvable from files.pythonhosted.org per yossarian.net.",
+      "files": [
+        {
+          "filename": "ultralytics-8.3.41-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/d0/99/13d92174aa6a470d348a95e31164769f2cdf77838ea3c3e3fd476285777d/ultralytics-8.3.41-py3-none-any.whl",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": 0
+        }
+      ]
+    },
+    {
+      "version": "8.3.42",
+      "upload_time": "2024-12-05T12:47:00Z",
+      "yanked": true,
+      "requires_python": ">=3.8",
+      "has_attestations": true,
+      "notes": "Malicious. Removed 2024-12-05 13:47 UTC. Same cache-poisoning payload as 8.3.41.",
+      "files": []
+    },
+    {
+      "version": "8.3.43",
+      "upload_time": "2024-12-05T15:00:00Z",
+      "yanked": false,
+      "requires_python": ">=3.8",
+      "has_attestations": true,
+      "notes": "Clean fix release.",
+      "files": []
+    },
+    {
+      "version": "8.3.45",
+      "upload_time": "2024-12-07T01:41:45Z",
+      "yanked": true,
+      "requires_python": ">=3.8",
+      "has_attestations": false,
+      "notes": "Malicious. Direct upload via stolen PyPI API token — no CI/CD run, no Sigstore attestations. Removed 2024-12-07 10:08 UTC.",
+      "files": []
+    },
+    {
+      "version": "8.3.46",
+      "upload_time": "2024-12-07T02:27:14Z",
+      "yanked": true,
+      "requires_python": ">=3.8",
+      "has_attestations": false,
+      "notes": "Malicious. Same direct-upload-via-stolen-token vector as 8.3.45. Removed 2024-12-07 10:09 UTC.",
+      "files": []
+    }
+  ]
+}
