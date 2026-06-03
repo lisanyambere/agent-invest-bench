@@ -9,14 +9,36 @@ from agent_invest_bench.findings import (
     load_findings_dir,
     validate,
 )
+from agent_invest_bench.snapshot import (
+    CacheIntegrityError,
+    FileEntry,
+    MetadataOnlyError,
+    Snapshot,
+    SnapshotError,
+    SnapshotIndex,
+    SnapshotValidationError,
+    VersionEntry,
+    load_snapshot_index,
+    urllib_fetcher,
+)
 
 __all__ = [
+    "CacheIntegrityError",
+    "FileEntry",
     "Finding",
     "FindingsFile",
+    "MetadataOnlyError",
     "Meta",
+    "Snapshot",
+    "SnapshotError",
+    "SnapshotIndex",
+    "SnapshotValidationError",
     "ValidationError",
+    "VersionEntry",
     "load_findings",
     "load_findings_dir",
+    "load_snapshot_index",
+    "urllib_fetcher",
     "validate",
 ]
 
