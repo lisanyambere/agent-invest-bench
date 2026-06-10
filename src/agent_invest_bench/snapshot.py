@@ -281,6 +281,24 @@ class Snapshot:
 
     # ----- agent tools ----------------------------------------------------
 
+    def get_metadata(self) -> dict[str, Any]:
+        """Tool: ``get_metadata()``.
+
+        Package-level summary of the snapshot — the first thing an analyst
+        opens. Derivable from the index alone, no fetch required.
+        """
+        versions = self.index.versions
+        return {
+            "package": self.index.package,
+            "ecosystem": self.index.ecosystem,
+            "snapshot_date": self.index.snapshot_date.isoformat(),
+            "version_count": len(versions),
+            "versions": [v.version for v in versions],
+            "latest": versions[-1].version if versions else None,
+            "yanked_versions": [v.version for v in versions if v.yanked],
+            "metadata_only_versions": [v.version for v in versions if v.is_metadata_only],
+        }
+
     def list_versions(self) -> list[dict[str, Any]]:
         """Tool: ``list_versions()``.
 
@@ -323,6 +341,24 @@ class Snapshot:
                 raise KeyError(
                     f"{path!r} not in {wheel.filename}"
                 ) from exc
+
+    def list_wheel_contents(self, version: str) -> list[dict[str, Any]]:
+        """Tool: ``list_wheel_contents(version)``.
+
+        Enumerate the files inside a version's wheel so the agent can pivot to
+        :meth:`read_file` without guessing paths. Returns one entry per file,
+        sorted by path::
+
+            {"path": "ultralytics/utils/downloads.py", "size": 22841,
+             "sha256": "..."}
+
+        Raises :class:`MetadataOnlyError` when the version has no pinned wheel.
+        """
+        table = self._wheel_file_table(version)
+        return [
+            {"path": p, "size": size, "sha256": digest}
+            for p, (size, digest) in sorted(table.items())
+        ]
 
     def diff_versions(self, version_a: str, version_b: str) -> list[dict[str, Any]]:
         """Tool: ``diff_versions(a, b)``.

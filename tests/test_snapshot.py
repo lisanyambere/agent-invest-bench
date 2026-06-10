@@ -303,6 +303,51 @@ def test_read_file_unknown_version(tmp_path: Path) -> None:
         snap.read_file("2.0", "anything")
 
 
+def test_get_metadata_no_fetch(tmp_path: Path) -> None:
+    fe = _file_entry("examplepkg-1.0-py3-none-any.whl", "https://example/1.0", b"x")
+    idx = _make_index(
+        _make_version("1.0", (fe,)),
+        _make_version("1.1", (), yanked=True),
+    )
+    fetcher = StubFetcher({})
+    snap = Snapshot(idx, cache_dir=tmp_path / "cache", fetcher=fetcher)
+    meta = snap.get_metadata()
+    assert meta["package"] == "examplepkg"
+    assert meta["ecosystem"] == "pypi"
+    assert meta["version_count"] == 2
+    assert meta["latest"] == "1.1"
+    assert meta["yanked_versions"] == ["1.1"]
+    assert meta["metadata_only_versions"] == ["1.1"]
+    assert fetcher.calls == []  # metadata is index-only
+
+
+def test_list_wheel_contents(tmp_path: Path) -> None:
+    wheel_bytes = _build_wheel(
+        {"examplepkg/__init__.py": b"x = 1\n", "examplepkg/a.py": b"# a\n"}
+    )
+    fe = _file_entry("examplepkg-1.0-py3-none-any.whl", "https://example/1.0", wheel_bytes)
+    idx = _make_index(_make_version("1.0", (fe,)))
+    snap = Snapshot(
+        idx,
+        cache_dir=tmp_path / "cache",
+        fetcher=StubFetcher({"https://example/1.0": wheel_bytes}),
+    )
+    contents = snap.list_wheel_contents("1.0")
+    paths = [c["path"] for c in contents]
+    assert paths == sorted(paths)  # sorted by path
+    assert "examplepkg/a.py" in paths
+    entry = next(c for c in contents if c["path"] == "examplepkg/a.py")
+    assert entry["size"] == len(b"# a\n")
+    assert len(entry["sha256"]) == 64
+
+
+def test_list_wheel_contents_metadata_only_raises(tmp_path: Path) -> None:
+    idx = _make_index(_make_version("1.0", ()))
+    snap = Snapshot(idx, cache_dir=tmp_path / "cache", fetcher=StubFetcher({}))
+    with pytest.raises(MetadataOnlyError, match="metadata-only"):
+        snap.list_wheel_contents("1.0")
+
+
 def test_read_file_metadata_only_version(tmp_path: Path) -> None:
     idx = _make_index(_make_version("1.0", ()))
     snap = Snapshot(idx, cache_dir=tmp_path / "cache", fetcher=StubFetcher({}))
