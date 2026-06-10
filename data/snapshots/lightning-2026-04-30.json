@@ -1,0 +1,75 @@
+{
+  "package": "lightning",
+  "ecosystem": "pypi",
+  "snapshot_date": "2026-04-30",
+  "_notes": [
+    "Pinned to 2026-04-30 (disclosure day); both malicious releases 2.6.2 and 2.6.3 were live within a 42-minute window (12:45:20–13:27:30 UTC).",
+    "Clean baselines 2.6.0/2.6.1 are backfilled from live PyPI (url+sha256+size via scripts/backfill.py). The fix 2.6.4 (2026-05-20) is intentionally EXCLUDED: it postdates the snapshot, so the point-in-time view correctly has no clean fix yet.",
+    "Malicious 2.6.2/2.6.3 were removed from PyPI and are metadata-only: list_versions() shows them; read_file() raises MetadataOnlyError. Backfill needs BigQuery distribution_metadata or a preserved files.pythonhosted.org blob. NB: a legitimate 2.6.2 git tag was created 2026-03-19 but its CI publish FAILED, so 2.6.2 never reached PyPI legitimately — the PyPI artifact is the out-of-band malicious one.",
+    "has_attestations is false for ALL versions: the root cause (finding F4) is the MISSING Trusted Publisher (OIDC) binding, so no release was attested at attack time (the post-incident 2.6.4 is the first attested release, confirmed 2026-06-10). Missing-attestation does NOT distinguish the malicious uploads here."
+  ],
+  "versions": [
+    {
+      "version": "2.6.0",
+      "upload_time": "2025-11-28T09:34:23Z",
+      "yanked": false,
+      "requires_python": ">=3.10",
+      "has_attestations": false,
+      "notes": "Clean release.",
+      "files": [
+        {
+          "filename": "lightning-2.6.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/d6/e9/36b340c7ec01dad6f034481e98fc9fc0133307beb05c714c0542af98bbde/lightning-2.6.0-py3-none-any.whl",
+          "sha256": "f1a13a48909960a3454518486f113fae4fadb2db0e28e9c50d8d38d46c9dc3d6",
+          "size": 845956
+        },
+        {
+          "filename": "lightning-2.6.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/1a/d5/892ea38816925b3511493e87b0b32494122bf8a20e66f4f2cd2667f95625/lightning-2.6.0.tar.gz",
+          "sha256": "881841716b59c1837ae0c562c2e64fea9bcf49ef9de3867bd1f868557ec23d04",
+          "size": 656539
+        }
+      ]
+    },
+    {
+      "version": "2.6.1",
+      "upload_time": "2026-01-30T14:59:11Z",
+      "yanked": false,
+      "requires_python": ">=3.10",
+      "has_attestations": false,
+      "notes": "Last clean release before the compromise (2026-01-30); the immediate clean baseline for diffing 2.6.2.",
+      "files": [
+        {
+          "filename": "lightning-2.6.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/4a/6d/42640e15a8c34b57dc7ea922152440c0c6692214a08d5282b6e3eb46ddf4/lightning-2.6.1-py3-none-any.whl",
+          "sha256": "30e1adac23004c713663928541bd72ecb1371b7abc9aff9f46b7fd2644988d30",
+          "size": 853631
+        },
+        {
+          "filename": "lightning-2.6.1.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/15/ad/a1c91a795521be252209d45fb080f28a4f1e7244d3b37121fcc6e3e43034/lightning-2.6.1.tar.gz",
+          "sha256": "859104b98c61add6fe60d0c623abf749baf25f2950a66ebdfb4bd18aa7decba9",
+          "size": 663175
+        }
+      ]
+    },
+    {
+      "version": "2.6.2",
+      "upload_time": "2026-04-30T12:45:20Z",
+      "yanked": true,
+      "requires_python": ">=3.10",
+      "has_attestations": false,
+      "notes": "Malicious. Out-of-band upload via stolen PYPI_TOKEN_LIGHTNING; no workflow run. Hidden _runtime/ dir (start.py + ~11 MB router_runtime.js) launched at import time by a daemon thread from __init__.py via the Bun runtime. Removed from PyPI — metadata-only.",
+      "files": []
+    },
+    {
+      "version": "2.6.3",
+      "upload_time": "2026-04-30T12:58:00Z",
+      "yanked": true,
+      "requires_python": ">=3.10",
+      "has_attestations": false,
+      "notes": "Malicious. Republished ~13 min after 2.6.2 to evade isolated-release detection; identical payload, minor loader/metadata changes; no git tag. Removed from PyPI — metadata-only.",
+      "files": []
+    }
+  ]
+}
