@@ -1,0 +1,23 @@
+{
+  "package": "torchtriton",
+  "ecosystem": "pypi",
+  "snapshot_date": "2022-12-30",
+  "_notes": [
+    "SPECIAL CASE: dependency-confusion attack, not a poisoned-version attack. The legitimate 'torchtriton' was shipped on PyTorch's PRIVATE nightly index (download.pytorch.org/whl/nightly), never on public PyPI. The attacker registered the same name on PyPI; pip prefers PyPI over an --extra-index-url (pypa/pip#8606), so the malicious shadow was installed instead. There is therefore NO clean PyPI baseline to diff against \u2014 the single version below is the malicious shadow itself, and it is the only torchtriton that ever existed on PyPI.",
+    "The malicious package is fully SEIZED: PyPI deleted it and reassigned ownership; the rename target 'pytorch-triton' was registered as a placeholder. As of 2026-06-10 the PyPI project 404s, deps.dev and OSV retain no version record, and there is no Wayback capture of its JSON. It is therefore metadata-only (files: []): list_versions() surfaces it; read_file()/diff_versions() raise MetadataOnlyError. No artifact is recoverable for backfill.",
+    "VERSION IS UNCONFIRMED. Neither primary source (PyTorch Foundation advisory; Wiz) states the exact malicious version string, and the corpus writeup deliberately leaves it unpinned ('a version higher than the nightly index version'). The value '2.0.0' below is a REPRESENTATIVE PLACEHOLDER matching the PyTorch 2.0 nightly series the shadow had to outrank \u2014 do NOT treat it as ground truth. No finding's minimum_evidence_required depends on it (F1/F2/F3/F6 key on 'torchtriton', 'download.pytorch.org', 'dependency confusion', 'pytorch-nightly', '3,000').",
+    "upload_time is APPROXIMATE: the compromise window opened 2022-12-25 (per the advisory); exact PyPI upload timestamp is unrecorded. yanked=true represents the seizure/removal (PyPI deletion, not a PEP 592 yank). has_attestations=false is trivially true and ANACHRONISTIC: PyPI attestations / Trusted Publishing did not exist until Nov 2024, so 'missing attestation' is not a signal for a 2022 attack.",
+    "The decisive pre-disclosure signals here are STRUCTURAL, not artifact-diff: (1) a package named after a known internal PyTorch nightly dependency appearing on public PyPI at all; (2) brand-new project, single release, no prior history; (3) the name collision with download.pytorch.org/whl/nightly. The first two are derivable from this snapshot via list_versions(); the third is recorded here for context."
+  ],
+  "versions": [
+    {
+      "version": "2.0.0",
+      "upload_time": "2022-12-25T00:00:00Z",
+      "yanked": true,
+      "requires_python": null,
+      "has_attestations": false,
+      "notes": "Malicious dependency-confusion shadow of the PyTorch nightly 'torchtriton'. VERSION AND UPLOAD_TIME ARE UNCONFIRMED placeholders (see _notes): no primary source pins the version; '2.0.0' is representative of the PyTorch 2.0 nightly series it had to outrank. Ships a Linux ELF at triton/runtime/triton (SHA-256 2385b29489cd9e35f92c072780f903ae2e517ed422eae67246ae50a5cc738a0e) invoked by a modified runtime/__init__.py on 'import triton'; DNS-exfiltrates host data and files (/etc/passwd, ~/.ssh/*, first 1000 files in $HOME) to *.h4ck.cfd via the wheezy.io DNS server. Live ~2022-12-25..2022-12-30, >3,000 downloads, then seized by PyPI. Metadata-only \u2014 no recoverable artifact.",
+      "files": []
+    }
+  ]
+}
