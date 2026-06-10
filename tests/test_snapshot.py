@@ -101,7 +101,7 @@ def test_loads_real_ultralytics_index() -> None:
     assert idx.ecosystem == "pypi"
     assert idx.snapshot_date == date(2024, 12, 7)
     versions = {v.version for v in idx}
-    assert {"8.3.40", "8.3.41", "8.3.42", "8.3.43", "8.3.45", "8.3.46"} <= versions
+    assert {"8.3.40", "8.3.41", "8.3.42", "8.3.43", "8.3.44", "8.3.45", "8.3.46"} <= versions
     # Yanked status matches the writeup.
     assert idx.by_version("8.3.41").yanked is True
     assert idx.by_version("8.3.40").yanked is False
@@ -109,9 +109,12 @@ def test_loads_real_ultralytics_index() -> None:
     # 8.3.45/46 published without attestations (direct API token upload).
     assert idx.by_version("8.3.45").has_attestations is False
     assert idx.by_version("8.3.46").has_attestations is False
-    # 8.3.41 is the only version with a pinned file.
-    assert idx.by_version("8.3.41").wheel is not None
-    assert idx.by_version("8.3.42").is_metadata_only
+    # Backfilled (clean baselines + the CDN-recoverable malicious 8.3.41) have
+    # pinned wheels; the still-removed malicious versions remain metadata-only.
+    for v in ("8.3.40", "8.3.41", "8.3.43", "8.3.44"):
+        assert idx.by_version(v).wheel is not None, f"{v} should have a pinned wheel"
+    for v in ("8.3.42", "8.3.45", "8.3.46"):
+        assert idx.by_version(v).is_metadata_only, f"{v} should be metadata-only"
 
 
 def test_loader_rejects_missing_top_level_key(tmp_path: Path) -> None:

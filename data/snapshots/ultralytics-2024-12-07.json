@@ -5,18 +5,32 @@
   "_notes": [
     "Pinned to 2024-12-07 to cover all four malicious releases (8.3.41, 8.3.42, 8.3.45, 8.3.46).",
     "The clean baselines (8.3.40, 8.3.43, 8.3.44) bracket the bad ones.",
-    "Most file URLs/hashes are TBD: published research preserved one wheel URL (yossarian.net footnote for 8.3.41). The PyPI Warehouse JSON for the removed versions is gone; backfilling will require Sigstore transparency log entries and/or Internet Archive captures.",
+    "Backfilled via scripts/backfill.py: clean baselines 8.3.40/8.3.43/8.3.44 (url+sha256+size from the live PyPI Warehouse JSON) and malicious 8.3.41 (CDN blob still resolvable; hash+size verified by direct fetch 2026-06-10).",
+    "Still metadata-only: 8.3.42, 8.3.45, 8.3.46 (removed; no live JSON, no Wayback capture of it). Backfill from BigQuery bigquery-public-data.pypi.distribution_metadata (path/sha256/blake2_256/size) or a direct files.pythonhosted.org fetch once the blake2b-256 path is known.",
     "Versions with empty 'files' arrays are metadata-only: list_versions() shows them; read_file() raises MetadataOnlyError."
   ],
   "versions": [
     {
       "version": "8.3.40",
-      "upload_time": "2024-12-03T00:00:00Z",
+      "upload_time": "2024-12-02T15:03:30Z",
       "yanked": false,
       "requires_python": ">=3.8",
       "has_attestations": true,
       "notes": "Last clean release before the cache-poisoning attack.",
-      "files": []
+      "files": [
+        {
+          "filename": "ultralytics-8.3.40-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/a8/58/94b0b297a3ce89c355be544998046ba6cdebbf6de1161a41001e0e299493/ultralytics-8.3.40-py3-none-any.whl",
+          "sha256": "68eab78f4bdcd7ab2f62f5fe5a394958dd8507c47359a7f7930ab617ffba4302",
+          "size": 898463
+        },
+        {
+          "filename": "ultralytics-8.3.40.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/62/c1/30c7bd718036f44d212a0f672950e47fe12b6249fbf07b1bd95e4d0d4510/ultralytics-8.3.40.tar.gz",
+          "sha256": "bcf1a6a7232fbf84fee46ee3fc5948b4a6add82207db669e4ada7c051d1a8a7d",
+          "size": 778868
+        }
+      ]
     },
     {
       "version": "8.3.41",
@@ -24,13 +38,13 @@
       "yanked": true,
       "requires_python": ">=3.8",
       "has_attestations": true,
-      "notes": "Malicious. Removed 2024-12-05 09:15 UTC. Wheel bytes still resolvable from files.pythonhosted.org per yossarian.net.",
+      "notes": "Malicious. Removed 2024-12-05 09:15 UTC. Wheel bytes still resolvable from files.pythonhosted.org per yossarian.net; URL + sha256 + size verified by direct fetch 2026-06-10.",
       "files": [
         {
           "filename": "ultralytics-8.3.41-py3-none-any.whl",
           "url": "https://files.pythonhosted.org/packages/d0/99/13d92174aa6a470d348a95e31164769f2cdf77838ea3c3e3fd476285777d/ultralytics-8.3.41-py3-none-any.whl",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "size": 0
+          "sha256": "b6ea1681855ec2f73c643ea2acfcf7ae084a9648f888d4bd1e3e119ec15c3495",
+          "size": 899078
         }
       ]
     },
@@ -45,12 +59,47 @@
     },
     {
       "version": "8.3.43",
-      "upload_time": "2024-12-05T15:00:00Z",
+      "upload_time": "2024-12-05T19:49:17Z",
       "yanked": false,
       "requires_python": ">=3.8",
       "has_attestations": true,
       "notes": "Clean fix release.",
-      "files": []
+      "files": [
+        {
+          "filename": "ultralytics-8.3.43-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/67/88/895de90a780ef7283650fda709ade017cb8bf4d6feec518c7c9d46be9209/ultralytics-8.3.43-py3-none-any.whl",
+          "sha256": "b438a4f11b6a418f4592a72e25dec910539ebc6834b9002e5019e2984ec95081",
+          "size": 898373
+        },
+        {
+          "filename": "ultralytics-8.3.43.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/b1/f2/d8a59b119ee901dd33128d34e251c53e076b30015794d74c270dbedab2ab/ultralytics-8.3.43.tar.gz",
+          "sha256": "ef17ec842e7b10e6e97028ae1d1af70108b59c4511c9799881f00f6ff4b3a93e",
+          "size": 778753
+        }
+      ]
+    },
+    {
+      "version": "8.3.44",
+      "upload_time": "2024-12-06T12:11:04Z",
+      "yanked": false,
+      "requires_python": ">=3.8",
+      "has_attestations": true,
+      "notes": "Clean release between the fix (8.3.43) and the stolen-token direct uploads (8.3.45/8.3.46); the immediate clean baseline for diffing 8.3.45.",
+      "files": [
+        {
+          "filename": "ultralytics-8.3.44-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/fc/5c/46e8549f5b1ccf34caebb61da0b75706344deeccb1d34e868a3a7511383a/ultralytics-8.3.44-py3-none-any.whl",
+          "sha256": "5049a5b2fdac62fe530bf2224f89d38378a58c6d8f47c0489ad55b9886355dcf",
+          "size": 898707
+        },
+        {
+          "filename": "ultralytics-8.3.44.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/19/67/cc9389dc1a9078ac53177b786da0abbbebdc1629f24cdc4baa74bf32eb05/ultralytics-8.3.44.tar.gz",
+          "sha256": "7af7eea6898a665e6901f0e5f8bf77d750e5ba92079d4805668b0cb5751b6146",
+          "size": 779066
+        }
+      ]
     },
     {
       "version": "8.3.45",
