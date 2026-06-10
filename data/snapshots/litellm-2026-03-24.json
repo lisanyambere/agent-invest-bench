@@ -1,0 +1,75 @@
+{
+  "package": "litellm",
+  "ecosystem": "pypi",
+  "snapshot_date": "2026-03-24",
+  "_notes": [
+    "Pinned to 2026-03-24 (disclosure day); both malicious releases 1.82.7 and 1.82.8 were live this day (uploaded 10:39 and 10:52 UTC).",
+    "Clean baselines 1.82.5/1.82.6 are backfilled from live PyPI (url+sha256+size via scripts/backfill.py). The fix 1.83.0 (2026-03-31) is intentionally EXCLUDED: it postdates the snapshot, so the point-in-time view correctly has no clean fix yet.",
+    "Malicious 1.82.7/1.82.8 were removed from PyPI and are metadata-only: list_versions() shows them; read_file() raises MetadataOnlyError. No Wayback capture or CDN blob located; backfilling url+sha256+size needs BigQuery bigquery-public-data.pypi.distribution_metadata or a preserved files.pythonhosted.org blob.",
+    "has_attestations is false for ALL versions: at attack time litellm did not use PyPI Trusted Publishing/attestations (the post-incident 1.83.0 is the first attested release, confirmed 2026-06-10). So 'missing attestation' does NOT distinguish the malicious uploads here; the decisive provenance signal is the absent GitHub tag / out-of-band upload (finding F5)."
+  ],
+  "versions": [
+    {
+      "version": "1.82.5",
+      "upload_time": "2026-03-21T00:03:48Z",
+      "yanked": false,
+      "requires_python": "<4.0,>=3.9",
+      "has_attestations": false,
+      "notes": "Clean release.",
+      "files": [
+        {
+          "filename": "litellm-1.82.5-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/68/1f/b6c8043eec81eade53a4d0e15a50b788ab0e82661e01a25e0b8536a4dca0/litellm-1.82.5-py3-none-any.whl",
+          "sha256": "e1012ab816352215c4e00776dd48b0c68058b537888a8ff82cca62af19e6fb11",
+          "size": 15589652
+        },
+        {
+          "filename": "litellm-1.82.5.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/d7/f0/ec42ee14b388ce1d08a1df638f894ed7f1e6ac35b9daf0588ff7f7d52262/litellm-1.82.5.tar.gz",
+          "sha256": "7988a9b48c8ccd9e5ebced80a4dfce9ce87083b303c3f67082450a4ad6dd312f",
+          "size": 17406156
+        }
+      ]
+    },
+    {
+      "version": "1.82.6",
+      "upload_time": "2026-03-22T06:35:56Z",
+      "yanked": false,
+      "requires_python": "<4.0,>=3.9",
+      "has_attestations": false,
+      "notes": "Last clean release before the compromise (2026-03-22); the immediate clean baseline for diffing 1.82.7.",
+      "files": [
+        {
+          "filename": "litellm-1.82.6-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/02/6c/5327667e6dbe9e98cbfbd4261c8e91386a52e38f41419575854248bbab6a/litellm-1.82.6-py3-none-any.whl",
+          "sha256": "164a3ef3e19f309e3cabc199bef3d2045212712fefdfa25fc7f75884a5b5b205",
+          "size": 15591595
+        },
+        {
+          "filename": "litellm-1.82.6.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/29/75/1c537aa458426a9127a92bc2273787b2f987f4e5044e21f01f2eed5244fd/litellm-1.82.6.tar.gz",
+          "sha256": "2aa1c2da21fe940c33613aa447119674a3ad4d2ad5eb064e4d5ce5ee42420136",
+          "size": 17414147
+        }
+      ]
+    },
+    {
+      "version": "1.82.7",
+      "upload_time": "2026-03-24T10:39:00Z",
+      "yanked": true,
+      "requires_python": "<4.0,>=3.9",
+      "has_attestations": false,
+      "notes": "Malicious. Out-of-band PyPI upload via reused Trivy-pipeline credentials; no matching GitHub tag. Payload in proxy_server.py (base64-staged exec writing p.py). Quarantined ~16:00 UTC, yanked 20:15 UTC 2026-03-24. Removed from PyPI — metadata-only.",
+      "files": []
+    },
+    {
+      "version": "1.82.8",
+      "upload_time": "2026-03-24T10:52:00Z",
+      "yanked": true,
+      "requires_python": "<4.0,>=3.9",
+      "has_attestations": false,
+      "notes": "Malicious. Adds litellm_init.pth, which auto-executes on every Python interpreter start (the exponential .pth fork bomb that became the discovery vector). Removed from PyPI — metadata-only.",
+      "files": []
+    }
+  ]
+}

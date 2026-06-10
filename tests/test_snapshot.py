@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from agent_invest_bench.findings import load_findings_dir
 from agent_invest_bench.snapshot import (
     CacheIntegrityError,
     FileEntry,
@@ -28,7 +29,9 @@ from agent_invest_bench.snapshot import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ULTRALYTICS_SNAPSHOT = REPO_ROOT / "data" / "snapshots" / "ultralytics-2024-12-07.json"
+SNAPSHOTS_DIR = REPO_ROOT / "data" / "snapshots"
+ATTACKS_DIR = REPO_ROOT / "docs" / "attacks"
+ULTRALYTICS_SNAPSHOT = SNAPSHOTS_DIR / "ultralytics-2024-12-07.json"
 
 
 # ---------------------------------------------------------------------------
@@ -115,6 +118,57 @@ def test_loads_real_ultralytics_index() -> None:
         assert idx.by_version(v).wheel is not None, f"{v} should have a pinned wheel"
     for v in ("8.3.42", "8.3.45", "8.3.46"):
         assert idx.by_version(v).is_metadata_only, f"{v} should be metadata-only"
+
+
+# ---------------------------------------------------------------------------
+# Corpus: every snapshot index under data/snapshots/ (parametrized)
+# ---------------------------------------------------------------------------
+
+
+def _all_snapshot_indices() -> list[Path]:
+    return sorted(SNAPSHOTS_DIR.glob("*.json"))
+
+
+@pytest.fixture(params=_all_snapshot_indices(), ids=lambda p: p.stem)
+def snapshot_index(request: pytest.FixtureRequest) -> SnapshotIndex:
+    """One loaded :class:`SnapshotIndex` per JSON file in data/snapshots/."""
+    return load_snapshot_index(request.param)
+
+
+def test_every_snapshot_index_loads(snapshot_index: SnapshotIndex) -> None:
+    assert snapshot_index.package
+    assert snapshot_index.ecosystem in {"pypi", "npm"}
+    assert len(snapshot_index) >= 1
+    versions = [v.version for v in snapshot_index]
+    assert len(set(versions)) == len(versions), f"duplicate versions: {versions}"
+
+
+def test_snapshot_aligns_with_findings(snapshot_index: SnapshotIndex) -> None:
+    """Each snapshot's (package, snapshot_date) must match a findings sidecar."""
+    keyed = {(f.meta.package, f.meta.snapshot_date) for f in load_findings_dir(ATTACKS_DIR)}
+    key = (snapshot_index.package, snapshot_index.snapshot_date)
+    assert key in keyed, (
+        f"snapshot {snapshot_index.package}@{snapshot_index.snapshot_date} has no matching "
+        f"findings sidecar (package, snapshot_date); known: {sorted(map(str, keyed))}"
+    )
+
+
+def test_snapshot_pinned_files_have_valid_shape(snapshot_index: SnapshotIndex) -> None:
+    """Any pinned artifact must carry a real 64-hex sha256, positive size, and CDN URL."""
+    hexdigits = set("0123456789abcdef")
+    for v in snapshot_index:
+        for f in v.files:
+            assert len(f.sha256) == 64 and set(f.sha256) <= hexdigits, (
+                f"{snapshot_index.package} {v.version} {f.filename}: bad sha256 {f.sha256!r}"
+            )
+            assert f.size > 0, (
+                f"{snapshot_index.package} {v.version} {f.filename}: size must be > 0"
+            )
+            if snapshot_index.ecosystem == "pypi":
+                assert "pythonhosted.org" in f.url, (
+                    f"{snapshot_index.package} {v.version} {f.filename}: non-CDN url {f.url!r}"
+                )
+
 
 
 def test_loader_rejects_missing_top_level_key(tmp_path: Path) -> None:
