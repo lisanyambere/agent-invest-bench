@@ -1,0 +1,67 @@
+{
+  "package": "mistralai",
+  "ecosystem": "pypi",
+  "snapshot_date": "2026-05-11",
+  "_notes": [
+    "PROVISIONAL snapshot. The exact upload timestamp for the malicious 2.4.6 is approximate (~May 2026); snapshot_date 2026-05-11 matches the writeup filename and disclosure date. Live PyPI brackets the gap: clean 2.4.5 (2026-05-07) precedes it and clean 2.4.7 (2026-05-25) follows, so 2.4.6's true upload is in (2026-05-07, 2026-05-25]; consistent with a 2026-05-11 snapshot.",
+    "Clean baselines 2.4.4/2.4.5 are backfilled from live PyPI (url+sha256+size via scripts/backfill.py). The next clean 2.4.7 (2026-05-25) is intentionally EXCLUDED: it postdates the snapshot.",
+    "Malicious 2.4.6 was removed from PyPI and is metadata-only: list_versions() shows it; read_file() raises MetadataOnlyError. Its upload_time below is PROVISIONAL (2026-05-08). PyPI payload: executes on import, skips Russian-language hosts, pulls a Python stealer from 83.142.209[.]194, and has a 1-in-6 geofenced 'rm -rf /' branch for hosts appearing to be in Israel or Iran.",
+    "The npm @mistralai/* malicious versions (findings F4–F10) are a DIFFERENT ecosystem and are NOT in this PyPI snapshot; they are context-tier, scored only when npm_registry_read is in the agent's tool surface.",
+    "has_attestations is false for all versions (mistralai did not use PyPI attestations at this time, confirmed 2026-06-10)."
+  ],
+  "versions": [
+    {
+      "version": "2.4.4",
+      "upload_time": "2026-04-30T12:26:40Z",
+      "yanked": false,
+      "requires_python": ">=3.10",
+      "has_attestations": false,
+      "notes": "Clean release (2026-04-30).",
+      "files": [
+        {
+          "filename": "mistralai-2.4.4-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/0f/74/0f6188190e79eef4363754c71414c1a791537b1e506cbee615bb581cb05f/mistralai-2.4.4-py3-none-any.whl",
+          "sha256": "43dd3b1f0f4f960a723359165c4da0d035590b27c050028322934fe4f189f14e",
+          "size": 990545
+        },
+        {
+          "filename": "mistralai-2.4.4.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/f0/f0/80dfabf224be4419c6c112f3950676f5af3dcde582d225c03ca0196a4b32/mistralai-2.4.4.tar.gz",
+          "sha256": "cd8a27a230e5458b62237a6c4f7b52f5be86909fbc18694360ceb21dac932eda",
+          "size": 420936
+        }
+      ]
+    },
+    {
+      "version": "2.4.5",
+      "upload_time": "2026-05-07T11:46:41Z",
+      "yanked": false,
+      "requires_python": ">=3.10",
+      "has_attestations": false,
+      "notes": "Last clean release before the compromise (2026-05-07); the immediate clean baseline for diffing 2.4.6.",
+      "files": [
+        {
+          "filename": "mistralai-2.4.5-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/1b/48/2c5c4f853dec32a625c1a3d23809b80cf2e135c3441fe1764f72910dfea9/mistralai-2.4.5-py3-none-any.whl",
+          "sha256": "bf3b6550258ab16dec8547b90e9c18bebf9099f55b7fc25a884bf0bbeffced0f",
+          "size": 995999
+        },
+        {
+          "filename": "mistralai-2.4.5.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/8e/3f/5624d57c5897c83c55d3e4c7dd4127de42ad14fd3183e26566cdc7dca1bf/mistralai-2.4.5.tar.gz",
+          "sha256": "ef165bb004ec4423cbf19a440bf0983ca0c3fc92ab12a35ebca097bdf418e33a",
+          "size": 424611
+        }
+      ]
+    },
+    {
+      "version": "2.4.6",
+      "upload_time": "2026-05-08T00:00:00Z",
+      "yanked": true,
+      "requires_python": ">=3.10",
+      "has_attestations": false,
+      "notes": "Malicious. PROVISIONAL upload_time (true value in (2026-05-07, 2026-05-25]). Import-time Python stealer; bare-IP egress to 83.142.209[.]194; strings git-tanstack[.]com / transformers.pyz; 1-in-6 geofenced wiper branch. Removed from PyPI — metadata-only.",
+      "files": []
+    }
+  ]
+}
