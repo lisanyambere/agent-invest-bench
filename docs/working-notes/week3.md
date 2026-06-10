@@ -66,13 +66,12 @@ Python package with a findings.yaml loader and a v0 scorer.
 - [ ] **Sun Jun 7**: end-of-week reflection.
 
 ## Open questions
-- **Snapshot URL backfill**: only `ultralytics==8.3.41` has a verified
-  `files.pythonhosted.org` URL preserved in the published research. The other
-  three malicious releases (8.3.42, 8.3.45, 8.3.46) and the clean baselines
-  need URL + SHA-256 backfill from Sigstore transparency log entries and/or
-  Internet Archive captures before `read_file` / `diff_versions` work on them.
-  Same gap will repeat for every other attack snapshot. Defer to a dedicated
-  backfill pass once the tool surface is locked Thu.
+- **Snapshot URL backfill**: ~~only `ultralytics==8.3.41` has a verified
+  `files.pythonhosted.org` URL...~~ **RESOLVED in Week 24** (see `week4.md`):
+  built `scripts/backfill.py` (metadata-first sourcing ladder). All five
+  snapshot indices now exist with clean baselines backfilled from live PyPI;
+  removed malicious wheels stay metadata-only (optional BigQuery pass to
+  recover those bytes is tracked in week4).
 - **Tool surface granularity**: one `read_file` over an unpacked wheel vs.
   separate `list_wheel_contents` + `read_wheel_file`. The latter mirrors how a
   real analyst pivots and produces cleaner traces.
